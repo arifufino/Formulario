@@ -1,17 +1,22 @@
-import { useEffect, useState } from 'react'
-import { supabase } from './lib/supabaseClient'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import Login from './pages/Login'
+import CrearEstudiante from './pages/CrearEstudiante'
+import RutaProtegida from './components/RutaProtegida'
 
-function App() {
-  const [status, setStatus] = useState('probando...')
-
-  useEffect(() => {
-    supabase.from('personajes').select('*').then(({ data, error }) => {
-      if (error) setStatus(`Conectado, pero bloqueado por RLS (esperado): ${error.message}`)
-      else setStatus(`Conectado. Filas leídas: ${data.length}`)
-    })
-  }, [])
-
-  return <p>{status}</p>
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/profesor/estudiantes"
+          element={
+            <RutaProtegida rolRequerido="profesor">
+              <CrearEstudiante claseId="reemplazar-luego" />
+            </RutaProtegida>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  )
 }
-
-export default App
